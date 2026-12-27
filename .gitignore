@@ -27,6 +27,9 @@ cloudflared/config.yml
 cloudflared/credentials.json
 cloudflared/cert.pem
 
+# Headscale state (keys + database)
+headscale/
+
 # Application Configs (these should be on NAS, not in repo)
 gluetun-config/
 seerr/

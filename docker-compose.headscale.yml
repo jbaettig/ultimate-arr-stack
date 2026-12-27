@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# HEADSCALE - Self-hosted Tailscale control server
+#
+# - Separate project name: other compose operations never touch it.
+# - Own LAN IP via macvlan (the NAS owns ports 80/443 on its own IP).
+#   Router forwards TCP 80 + 443 to HEADSCALE_LAN_IP.
+# - TLS: built-in Let's Encrypt (HTTP-01) for HEADSCALE_HOSTNAME.
+#   DNS record must be DNS-only (not proxied through Cloudflare).
+# - Independent of Gluetun / the download VPN.
+#
+# Setup: see docs/HEADSCALE.md
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: headscale
+
+services:
+  headscale:
+    image: headscale/headscale:v0.29.9
+    container_name: headscale
+    command: serve
+    restart: unless-stopped
+    volumes:
+      - ./headscale/config:/etc/headscale
+      - ./headscale/data:/var/lib/headscale
+      - headscale-run:/var/run/headscale
+    environment:
+      - TZ=${TZ}
+    networks:
+      headscale-lan:
+        ipv4_address: ${HEADSCALE_LAN_IP}
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  headscale-run:
+
+networks:
+  headscale-lan:
+    driver: macvlan
+    driver_opts:
+      parent: ${LAN_INTERFACE}
+    ipam:
+      config:
+        - subnet: ${LAN_SUBNET}
+          gateway: ${LAN_GATEWAY}
