@@ -1,0 +1,37 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# TAILSCALE CLIENT FOR HEADSCALE - NAS subnet router for the self-hosted tailnet
+#
+# - Separate project: independent of Gluetun, the arr stack and the existing
+#   host-networked "tailscale" container (official tailnet).
+# - Userspace networking: no tun device, no host network, no extra capabilities,
+#   so it cannot clash with the other Tailscale instance.
+# - Advertises the LAN so Headscale clients can reach NAS services.
+#   Approve the route: docker exec headscale headscale nodes approve-routes ...
+# - TS_HEADSCALE_AUTHKEY is only needed for the first start (state is persisted):
+#   TS_HEADSCALE_AUTHKEY=<key> docker compose -f docker-compose.headscale-client.yml up -d
+#
+# Setup: see docs/HEADSCALE.md
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: headscale-client
+
+services:
+  tailscale-headscale:
+    image: tailscale/tailscale:v1.102.5
+    container_name: tailscale-headscale
+    hostname: nas-headscale
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_HEADSCALE_AUTHKEY:-}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_ACCEPT_DNS=false
+      - TS_ROUTES=${LAN_SUBNET}
+      - TS_EXTRA_ARGS=--login-server=https://vpn.${DOMAIN}
+    volumes:
+      - ./headscale/tailscale-state:/var/lib/tailscale
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

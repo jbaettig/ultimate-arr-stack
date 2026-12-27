@@ -35,8 +35,11 @@ tailscale up --login-server https://HEADSCALE_HOSTNAME --authkey <key>
 
 ## Subnet router and `.lan` DNS
 
+`docker-compose.headscale-client.yml` runs a second Tailscale client (userspace mode, project `headscale-client`) that advertises `LAN_SUBNET`. It leaves any existing host-networked Tailscale container untouched.
+
 ```bash
-tailscale up --login-server https://HEADSCALE_HOSTNAME --authkey <key> --advertise-routes=<LAN_SUBNET>
+docker exec headscale headscale preauthkeys create --user <id> --expiration 1h
+TS_HEADSCALE_AUTHKEY=<key> docker compose -f docker-compose.headscale-client.yml up -d
 docker exec headscale headscale nodes list-routes
 docker exec headscale headscale nodes approve-routes --identifier <node-id> --routes <LAN_SUBNET>
 ```
