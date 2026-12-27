@@ -9,7 +9,7 @@ Runs from `docker-compose.headscale.yml` (project `headscale`), independent of G
 | DNS | `A` record `HEADSCALE_HOSTNAME` → your public IP, **DNS-only (not proxied)** |
 | Router | Forward TCP 80 and 443 to `HEADSCALE_LAN_IP` (80 is needed for Let's Encrypt HTTP-01) |
 | LAN IP | A free LAN IP (`HEADSCALE_LAN_IP`), reserved/outside the DHCP pool |
-| `.env` | `HEADSCALE_LAN_IP=...` (also uses `TZ`, `LAN_INTERFACE`, `LAN_SUBNET`, `LAN_GATEWAY`) |
+| `.env` | `HEADSCALE_LAN_IP=...` (also uses `TZ`); needs the Traefik macvlan network `ultimate-arr-stack_traefik-lan` |
 
 Not possible behind CGNAT or if the ISP blocks inbound 80/443.
 

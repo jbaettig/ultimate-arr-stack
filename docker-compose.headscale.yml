@@ -2,7 +2,8 @@
 # HEADSCALE - Self-hosted Tailscale control server
 #
 # - Separate project name: other compose operations never touch it.
-# - Own LAN IP via macvlan (the NAS owns ports 80/443 on its own IP).
+# - Own LAN IP on Traefik's macvlan network (the NAS owns ports 80/443 on its own IP).
+#   Requires the traefik stack to have created that network first.
 #   Router forwards TCP 80 + 443 to HEADSCALE_LAN_IP.
 # - TLS: built-in Let's Encrypt (HTTP-01) for HEADSCALE_HOSTNAME.
 #   DNS record must be DNS-only (not proxied through Cloudflare).
@@ -44,11 +45,8 @@ volumes:
   headscale-run:
 
 networks:
+  # Docker rejects a second macvlan on the same subnet, so reuse the one
+  # created by docker-compose.traefik.yml (project "ultimate-arr-stack").
   headscale-lan:
-    driver: macvlan
-    driver_opts:
-      parent: ${LAN_INTERFACE}
-    ipam:
-      config:
-        - subnet: ${LAN_SUBNET}
-          gateway: ${LAN_GATEWAY}
+    external: true
+    name: ultimate-arr-stack_traefik-lan
