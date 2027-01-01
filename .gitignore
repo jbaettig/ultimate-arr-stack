@@ -30,6 +30,9 @@ cloudflared/cert.pem
 # Headscale state (keys + database)
 headscale/
 
+# Homepage config (contains API keys)
+homepage/
+
 # Application Configs (these should be on NAS, not in repo)
 gluetun-config/
 seerr/

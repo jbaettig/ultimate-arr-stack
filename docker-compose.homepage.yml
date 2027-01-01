@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# HOMEPAGE - Single-page dashboard: Jellyfin streams, system resources,
+# download speeds, arr queues, Seerr requests, Pi-hole stats.
+#
+# - Separate project name: other compose operations never touch it.
+# - Access: NAS_IP:3000 (LAN-only; not exposed through the tailnet ACL).
+# - No Docker socket mount. Widgets use each service's API.
+# - Config and API keys live in ./homepage/config on the NAS (gitignored).
+#
+# Setup: see docs/HOMEPAGE.md
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: homepage
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.11.0
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    networks:
+      arr-stack:
+        ipv4_address: 172.20.0.17
+    volumes:
+      - ./homepage/config:/app/config
+      # Read-only mounts, only used to report disk usage of each volume
+      - /volume1/data:/mnt/volume1:ro
+      - ./homepage/config:/mnt/volume2:ro
+    environment:
+      - TZ=${TZ}
+      - HOMEPAGE_ALLOWED_HOSTS=${NAS_IP}:3000
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  arr-stack:
+    external: true
