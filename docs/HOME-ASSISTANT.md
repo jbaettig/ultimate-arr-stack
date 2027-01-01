@@ -82,10 +82,13 @@ action:
 
 ### Step 2: Configure .env
 
-Add the webhook URL to your `.env` on the NAS:
+Diun ships without a notifier (updates are listed in `docker logs diun`). To send them to Home Assistant, add these to the `diun` service `environment:` in `docker-compose.utilities.yml`:
 
-```bash
-DIUN_WEBHOOK_URL=http://homeassistant.lan:8123/api/webhook/diun-updates
+```yaml
+      - DIUN_NOTIF_WEBHOOK_ENDPOINT=http://homeassistant.lan:8123/api/webhook/diun-updates
+      - DIUN_NOTIF_WEBHOOK_METHOD=POST
+      - DIUN_NOTIF_WEBHOOK_HEADERS_0_NAME=Content-Type
+      - DIUN_NOTIF_WEBHOOK_HEADERS_0_VALUE=application/json
 ```
 
 DIUN checks registries daily at 6am by default. Customise with:

@@ -153,7 +153,8 @@ services:
   # ═══════════════════════════════════════════════════════════════════════════
   # DIUN - Docker Image Update Notifier. Watches running containers and sends
   # webhook notifications when newer image versions are available on registries.
-  # No web UI. Configure DIUN_WEBHOOK_URL in .env to receive alerts.
+  # No web UI. No notifier configured: updates are listed in `docker logs diun`.
+  # To get alerts, add a DIUN_NOTIF_* notifier (https://crazymax.dev/diun/notif/).
   # ═══════════════════════════════════════════════════════════════════════════
   diun:
     image: crazymax/diun:4.31.0
@@ -171,10 +172,6 @@ services:
       - DIUN_WATCH_SCHEDULE=${DIUN_SCHEDULE:-0 6 * * *}
       - DIUN_PROVIDERS_DOCKER=true
       - DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT=true
-      - DIUN_NOTIF_WEBHOOK_ENDPOINT=${DIUN_WEBHOOK_URL}
-      - DIUN_NOTIF_WEBHOOK_METHOD=POST
-      - DIUN_NOTIF_WEBHOOK_HEADERS_0_NAME=Content-Type
-      - DIUN_NOTIF_WEBHOOK_HEADERS_0_VALUE=application/json
     logging: *default-logging
 
   # ═══════════════════════════════════════════════════════════════════════════
