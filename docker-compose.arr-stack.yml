@@ -17,6 +17,7 @@ volumes:
   sonarr-config:
   prowlarr-config:
   radarr-config:
+  lazylibrarian-config:
   jellyfin-config:
   jellyfin-cache:
   seerr-config:
@@ -90,6 +91,7 @@ services:
       - "8085:8085"   # qBittorrent
       - "8082:8080"   # SABnzbd
       - "8191:8191"   # FlareSolverr
+      - "5299:5299"   # LazyLibrarian
     networks:
       arr-stack:
         ipv4_address: 172.20.0.3
@@ -249,6 +251,34 @@ services:
     logging: *default-logging
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:7878/"]
+      interval: 2m
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+
+  # LAZYLIBRARIAN - Book manager. Searches for books and sends them to download clients.
+  # Access: NAS_IP:5299
+  lazylibrarian:
+    image: lscr.io/linuxserver/lazylibrarian:65c8a272-ls369
+    container_name: lazylibrarian
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - lazylibrarian-config:/config
+      - ${MEDIA_ROOT}:/data
+    labels:
+      - deunhealth.restart.on.unhealthy=true
+    restart: always
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5299/home"]
       interval: 2m
       timeout: 15s
       retries: 3
